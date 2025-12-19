@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Regex Software Services</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .app-container {
+      background: #fff;
+      width: 850px;
+      max-width: 95%;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      padding: 40px;
+      position: relative;
+    }
+
+    /* 🔹 LOGO TOP LEFT */
+    .logo {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      height: 50px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #2c5364;
+    }
+
+    .header p {
+      margin-top: 6px;
+      color: #666;
+      font-size: 15px;
+    }
+
+    .container {
+      display: flex;
+      justify-content: space-between;
+      gap: 50px;
+      margin-top: 40px;
+    }
+
+    .card {
+      flex: 1;
+      background: #f9f9f9;
+      padding: 30px;
+      border-radius: 14px;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card h3 {
+      margin-bottom: 20px;
+      color: #203a43;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #203a43, #2c5364);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .qr-box {
+      display: none;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .qr-box img {
+      width: 230px;
+      margin-top: 15px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .logo {
+        position: static;
+        display: block;
+        margin: 0 auto 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- 🔹 LOGO (PURE HTML) -->
+    <img src="static\logo.png" alt="Regex Logo" class="logo">
+
+    <div class="header">
+      <h1>Regex Software Services</h1>
+      <p>Learn • Automate • Connect</p>
+    </div>
+
+    <div class="container">
+
+      <div class="card">
+        <h3>Enter Your Phone Number</h3>
+
+        <input id="phone" placeholder="Phone number (with country code)" />
+
+        <button id="submitBtn" onclick="saveNumber()">Submit</button>
+
+        <p class="note">Example: +919876543210</p>
+      </div>
+
+      <div class="card qr-box" id="qrBox">
+        <h3>Scan the QR Code</h3>
+        <img src="static\qr.jpeg" alt="QR Code">
+        <p class="note">Scan this QR using your phone</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    async function saveNumber() {
+      const phoneInput = document.getElementById("phone");
+      const submitBtn = document.getElementById("submitBtn");
+
+      let number = phoneInput.value.trim();
+      if (!number) {
+        alert("Please enter a phone number");
+        return;
+      }
+
+      if (!number.startsWith("+")) {
+        number = "+91" + number;
+      }
+
+      submitBtn.textContent = "Saving...";
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch("/save-number", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number })
+        });
+
+        if (response.ok) {
+          alert("Number saved successfully");
+          document.getElementById("qrBox").style.display = "block";
+          phoneInput.disabled = true;
+        } else {
+          submitBtn.disabled = false;
+        }
+      } catch {
+        submitBtn.disabled = false;
+      }
+
+      submitBtn.textContent = "Submit";
+    }
+  </script>
+
+</body>
+</html>
+
+
